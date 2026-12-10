@@ -3,6 +3,14 @@
     "guid": "b6f3a1c2-7d4e-4f59-9a31-5c8e2d0f1a77",
     "versions": [
       {
+        "version": "1.0.2.0",
+        "changelog": "Add Wake-on-LAN option to wake the Subgen machine before a run",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://github.com/fivepandasna/dubgen/releases/download/v1.0.2.0/Jellyfin.Plugin.Dubgen_1.0.2.0.zip",
+        "checksum": "b7d8013b5601469db97d0dbc4af0a6dd",
+        "timestamp": "2026-12-10T03:38:14Z"
+      },
+      {
         "version": "1.0.1.0",
         "changelog": "feat(dubtitles): Add option to generate dubtitles for media with an english primary track and a foreign track",
         "targetAbi": "12.4.0.0",
