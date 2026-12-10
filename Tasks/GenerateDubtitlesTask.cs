@@ -150,9 +150,18 @@ public class GenerateDubtitlesTask : IScheduledTask
 
         try
         {
-            if (cfg.PreWebhook.Enabled)
+            var wakeOnLan = cfg.WakeOnLan ?? new WakeOnLanSettings();
+            if (cfg.PreWebhook.Enabled || wakeOnLan.Enabled)
             {
-                await WebhookClient.SendAsync(cfg.PreWebhook, "pre-run", _logger, cancellationToken).ConfigureAwait(false);
+                if (wakeOnLan.Enabled)
+                {
+                    await WakeOnLanClient.SendAsync(wakeOnLan, _logger, cancellationToken).ConfigureAwait(false);
+                }
+
+                if (cfg.PreWebhook.Enabled)
+                {
+                    await WebhookClient.SendAsync(cfg.PreWebhook, "pre-run", _logger, cancellationToken).ConfigureAwait(false);
+                }
 
                 if (cfg.PreWebhookDelaySeconds > 0)
                 {

@@ -20,6 +20,7 @@ Anything that already has a `.Dubtitle`/`.Dubtitles` sidecar subtitle is skipped
 - **English-primary option** — off by default. When on, items with an English primary track plus a foreign track are processed as well.
 - **Series skipping** — optionally skip a whole series as soon as one episode already has a Dubtitles file. Off by default, so a half-finished series resumes.
 - **Before-run webhook** (optional) — fired once, only when there is work to do, before anything is sent to Subgen. Optional extra delay, then optional wait until Subgen answers. For waking/starting a remote machine.
+- **Wake-on-LAN** (optional) — sends a magic packet (MAC address, broadcast address, UDP port) at the same point as the before-run webhook, instead of or alongside it. The same extra delay and wait-for-Subgen apply. Jellyfin must be on the same LAN/broadcast domain as the Subgen machine (in Docker, use `network_mode: host`; a bridged container's broadcasts don't reach the LAN). WoL can only wake a machine, so use the after-run webhook to shut it down.
 - **After-run webhook** (optional) — fired when processing ends (finished, failed or cancelled), only if there was work to do. For shutting the machine down again.
 - Both webhooks support a method (POST/GET/PUT), a **Bearer token** (`Authorization: Bearer <token>`), and an optional JSON body. Each request also carries an `X-Dubgen-Event` header (`pre-run` / `post-run`).
 

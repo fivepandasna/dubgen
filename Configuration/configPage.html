@@ -111,8 +111,37 @@
                     <label class="inputLabel inputLabelUnfocused" for="PreBody">JSON body (optional)</label>
                     <textarea id="PreBody" is="emby-textarea" rows="3"></textarea>
                 </div>
+
+                <h2>Wake-on-LAN</h2>
+                <div class="fieldDescription">
+                    Sends a magic packet once, only when there is something to process, before anything goes to Subgen.
+                    Can be used instead of, or together with, the before-run webhook. The Jellyfin server must be on the
+                    same LAN as the Subgen machine (in Docker, use host networking), and Wake-on-LAN must be enabled in
+                    that machine's BIOS/network card settings.
+                </div>
+                <label class="checkboxContainer">
+                    <input id="WolEnabled" is="emby-checkbox" type="checkbox" />
+                    <span>Enable Wake-on-LAN</span>
+                </label>
                 <div class="inputContainer">
-                    <label class="inputLabel inputLabelUnfocused" for="PreWebhookDelaySeconds">Extra wait after webhook (seconds)</label>
+                    <label class="inputLabel inputLabelUnfocused" for="WolMacAddress">MAC address</label>
+                    <input id="WolMacAddress" is="emby-input" type="text" placeholder="AA:BB:CC:DD:EE:FF" />
+                </div>
+                <div class="inputContainer">
+                    <label class="inputLabel inputLabelUnfocused" for="WolBroadcastAddress">Broadcast address</label>
+                    <input id="WolBroadcastAddress" is="emby-input" type="text" />
+                    <div class="fieldDescription">Default 255.255.255.255. Use your subnet broadcast (e.g. 192.168.1.255) if the default does not work.</div>
+                </div>
+                <div class="inputContainer">
+                    <label class="inputLabel inputLabelUnfocused" for="WolPort">UDP port</label>
+                    <input id="WolPort" is="emby-input" type="number" min="1" max="65535" />
+                    <div class="fieldDescription">Usually 9 (sometimes 7).</div>
+                </div>
+
+                <h2>Waiting for Subgen</h2>
+                <div class="fieldDescription">Applies after the before-run webhook and/or Wake-on-LAN.</div>
+                <div class="inputContainer">
+                    <label class="inputLabel inputLabelUnfocused" for="PreWebhookDelaySeconds">Extra wait after wake-up (seconds)</label>
                     <input id="PreWebhookDelaySeconds" is="emby-input" type="number" min="0" />
                 </div>
                 <label class="checkboxContainer">
@@ -247,6 +276,11 @@
                     $('RefreshAfterWrite').checked = !!config.RefreshAfterWrite;
 
                     loadWebhook('Pre', config.PreWebhook);
+                    var wol = config.WakeOnLan || {};
+                    $('WolEnabled').checked = !!wol.Enabled;
+                    $('WolMacAddress').value = wol.MacAddress || '';
+                    $('WolBroadcastAddress').value = wol.BroadcastAddress || '255.255.255.255';
+                    $('WolPort').value = wol.Port || 9;
                     $('PreWebhookDelaySeconds').value = config.PreWebhookDelaySeconds;
                     $('WaitForSubgenReady').checked = !!config.WaitForSubgenReady;
                     $('SubgenReadyTimeoutMinutes').value = config.SubgenReadyTimeoutMinutes;
@@ -273,6 +307,13 @@
                     config.RefreshAfterWrite = $('RefreshAfterWrite').checked;
 
                     config.PreWebhook = readWebhook('Pre');
+                    var wolPort = toInt('WolPort', 9);
+                    config.WakeOnLan = {
+                        Enabled: $('WolEnabled').checked,
+                        MacAddress: $('WolMacAddress').value.trim(),
+                        BroadcastAddress: $('WolBroadcastAddress').value.trim() || '255.255.255.255',
+                        Port: wolPort >= 1 && wolPort <= 65535 ? wolPort : 9
+                    };
                     config.PreWebhookDelaySeconds = Math.max(0, toInt('PreWebhookDelaySeconds', 0));
                     config.WaitForSubgenReady = $('WaitForSubgenReady').checked;
                     config.SubgenReadyTimeoutMinutes = Math.max(1, toInt('SubgenReadyTimeoutMinutes', 10));
